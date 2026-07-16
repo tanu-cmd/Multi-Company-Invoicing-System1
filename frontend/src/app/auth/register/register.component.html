@@ -1,0 +1,57 @@
+<ion-content class="auth-content">
+  <div class="auth-container">
+    <div class="logo-container">
+      <div class="logo-circle">
+        <ion-icon name="document-text-outline" class="logo-icon"></ion-icon>
+      </div>
+      <h1 class="app-title">Invoice Manager</h1>
+    </div>
+    
+    <div class="form-card">
+      <h2 class="form-title">Create Account</h2>
+      
+      <form (ngSubmit)="onSubmit()" class="auth-form">
+        <div class="form-group">
+          <ion-item class="custom-input">
+            <ion-icon name="person-outline" slot="start"></ion-icon>
+            <ion-label position="floating">Username</ion-label>
+            <ion-input type="text" [(ngModel)]="registerData.username" name="username" required></ion-input>
+          </ion-item>
+        </div>
+        <div class="form-group">
+          <ion-item class="custom-input">
+            <ion-icon name="mail-outline" slot="start"></ion-icon>
+            <ion-label position="floating">Email</ion-label>
+            <ion-input type="email" [(ngModel)]="registerData.email" name="email" required></ion-input>
+          </ion-item>
+        </div>
+        <div class="form-group">
+          <ion-item class="custom-input">
+            <ion-icon name="lock-closed-outline" slot="start"></ion-icon>
+            <ion-label position="floating">Password</ion-label>
+            <ion-input type="password" [(ngModel)]="registerData.password" name="password" required></ion-input>
+          </ion-item>
+        </div>
+        <div class="form-group">
+          <ion-item class="custom-input">
+            <ion-icon name="shield-checkmark-outline" slot="start"></ion-icon>
+            <ion-label position="floating">Confirm Password</ion-label>
+            <ion-input type="password" [(ngModel)]="registerData.confirm_password" name="confirm_password" required></ion-input>
+          </ion-item>
+        </div>
+        <ion-button expand="block" type="submit" class="submit-button">
+          <span class="button-text">Register</span>
+          <ion-icon name="arrow-forward-outline" class="button-icon"></ion-icon>
+        </ion-button>
+        
+        <div class="auth-footer">
+          <p>Already have an account?</p>
+          <ion-button fill="clear" routerLink="/auth/login" class="link-button">
+            Login
+            <ion-icon name="log-in-outline" slot="end"></ion-icon>
+          </ion-button>
+        </div>
+      </form>
+    </div>
+  </div>
+</ion-content>

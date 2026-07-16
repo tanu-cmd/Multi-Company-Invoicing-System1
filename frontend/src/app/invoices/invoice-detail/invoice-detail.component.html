@@ -1,0 +1,144 @@
+<div class="dashboard-container">
+  <!-- Sidebar -->
+  <div class="sidebar" [class.collapsed]="sidebarCollapsed">
+    <div class="sidebar-header">
+      <div class="logo-circle">
+        <ion-icon slot="icon-only" name="document-text-outline" class="logo-icon"></ion-icon>
+      </div>
+      <h2 class="app-title" *ngIf="!sidebarCollapsed">Invoice Manager</h2>
+    </div>
+
+    <div class="sidebar-menu">
+      <div class="menu-item" (click)="navigateTo('dashboard')">
+        <ion-icon slot="icon-only" name="grid-outline"></ion-icon>
+        <span *ngIf="!sidebarCollapsed">Dashboard</span>
+      </div>
+      <div class="menu-item" (click)="navigateTo('clients')">
+        <ion-icon slot="icon-only" name="people-outline"></ion-icon>
+        <span *ngIf="!sidebarCollapsed">Clients</span>
+      </div>
+      <div class="menu-item active" (click)="navigateTo('invoices')">
+        <ion-icon slot="icon-only" name="document-text-outline"></ion-icon>
+        <span *ngIf="!sidebarCollapsed">Invoices</span>
+      </div>
+      <div class="menu-item" (click)="navigateTo('companies')">
+        <ion-icon slot="icon-only" name="business-outline"></ion-icon>
+        <span *ngIf="!sidebarCollapsed">Companies</span>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="menu-item" (click)="logout()">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+        <span *ngIf="!sidebarCollapsed">Logout</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Header -->
+    <div class="dashboard-header">
+      <div class="toggle-sidebar" (click)="toggleSidebar()">
+        <ion-icon name="menu-outline"></ion-icon>
+      </div>
+      <div class="header-title">
+        <h1>
+          <ion-icon name="arrow-back-outline" class="back-icon" (click)="goBack()"></ion-icon>
+          Invoice Details
+        </h1>
+      </div>
+      <div class="div"></div>
+      <div class="header-actions" *ngIf="invoice">
+        <span class="status-badge" [ngClass]="getStatusClass(invoice.status)">
+          {{ invoice.status }}
+        </span>
+        <ion-button fill="outline" color="primary">
+          <ion-icon name="print-outline" slot="start"></ion-icon>
+          Print
+        </ion-button>
+        <ion-button fill="outline" color="primary">
+          <ion-icon name="mail-outline" slot="start"></ion-icon>
+          Send
+        </ion-button>
+        <ion-button color="primary">
+          <ion-icon name="create-outline" slot="start"></ion-icon>
+          Edit
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Invoice Content -->
+    <div class="modal-overlay" *ngIf="showPreviewModal" (click)="closePreviewModal()"></div>
+    <div class="preview-modal" *ngIf="showPreviewModal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Invoice Preview</h2>
+        <button class="close-btn" (click)="closePreviewModal()">
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
+      </div>
+
+      <!-- Invoice Preview Content -->
+      <div class="preview-content" *ngIf="selectedInvoice">
+        <div class="invoice-preview">
+
+          <!-- Company Info (Updated and Fully Dynamic) -->
+          <div class="company-section" *ngIf="selectedInvoice?.company">
+            <h2>{{ selectedInvoice.company.name }}</h2>
+            <p *ngIf="selectedInvoice.company.address">Address: {{ selectedInvoice.company.address }}</p>
+            <p *ngIf="selectedInvoice.company.email">Email: {{ selectedInvoice.company.email }}</p>
+            <p *ngIf="selectedInvoice.company.phone">Phone: {{ selectedInvoice.company.phone }}</p>
+          </div>
+
+
+          <!-- Client Info -->
+          <div class="client-section" *ngIf="selectedInvoice?.client">
+            <p><strong>Billed To:</strong> {{ selectedInvoice.client.name }}</p>
+            <p *ngIf="selectedInvoice.client.email">{{ selectedInvoice.client.email }}</p>
+            <p *ngIf="selectedInvoice.client.address">{{ selectedInvoice.client.address }}</p>
+          </div>
+
+          <!-- Invoice Metadata -->
+          <div class="meta-section">
+            <p><strong>Invoice #:</strong> {{ selectedInvoice.invoice_number }}</p>
+            <p><strong>Issue Date:</strong> {{ selectedInvoice.issue_date | date }}</p>
+            <p><strong>Due Date:</strong> {{ selectedInvoice.due_date | date }}</p>
+            <p><strong>Status:</strong> {{ selectedInvoice.status }}</p>
+          </div>
+
+          <!-- Invoice Title -->
+          <h1 class="invoice-heading">INVOICE</h1>
+
+          <!-- Item Table -->
+          <table class="letter-table">
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Discount</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of selectedInvoice.items">
+                <td>{{ item.description }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.price | currency }}</td>
+                <td>{{ item.discount }}%</td>
+                <td>{{ item.total | currency }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Totals Section -->
+          <div class="totals">
+            <p><strong>Subtotal:</strong> {{ selectedInvoice.subtotal | currency }}</p>
+            <p><strong>Tax ({{ selectedInvoice.taxRate }}%):</strong> {{ selectedInvoice.taxAmount | currency }}</p>
+            <p class="grand-total"><strong>Total:</strong> {{ selectedInvoice.total | currency }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

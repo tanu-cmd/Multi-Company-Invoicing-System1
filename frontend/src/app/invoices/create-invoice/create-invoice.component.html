@@ -1,0 +1,88 @@
+<div class="invoice-container" [ngClass]="{'preview-mode': previewMode}">
+  <form [formGroup]="invoiceForm" *ngIf="!previewMode">
+    <div class="form-header">
+      <div class="form-group">
+        <label for="company">Company</label>
+        <input type="text" id="company" formControlName="company" placeholder="Enter company name">
+      </div>
+
+      <div class="form-group">
+        <label for="client">Client</label>
+        <ion-select formControlName="client" id="client" placeholder="Select Client">
+          <ion-select-option *ngFor="let client of clients" [value]="client.id">
+            {{client.name}}
+          </ion-select-option>
+        </ion-select>
+        <div class="error-message" *ngIf="invoiceForm.get('client')?.touched && invoiceForm.get('client')?.invalid">
+          Please select a client
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="taxRate">Tax Rate (%)</label>
+        <input type="number" formControlName="taxRate" id="taxRate">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="issueDate">Issue Date</label>
+          <input type="date" formControlName="issueDate" id="issueDate">
+        </div>
+
+        <div class="form-group">
+          <label for="dueDate">Due Date</label>
+          <input type="date" formControlName="dueDate" id="dueDate">
+        </div>
+      </div>
+    </div>
+
+    <div class="items-section">
+      <h3>Items</h3>
+      <button type="button" (click)="addItem()" class="add-item-btn">Add Item</button>
+
+      <div formArrayName="items">
+        <div *ngFor="let item of items.controls; let i=index" [formGroupName]="i" class="item-row">
+          <input type="text" formControlName="description" placeholder="Item description">
+          <input type="number" formControlName="quantity" placeholder="Quantity">
+          <input type="number" formControlName="price" placeholder="Price">
+          <input type="number" formControlName="discount" placeholder="Discount %">
+          <div class="item-total">{{ calculateItemTotal(item.value) | currency }}</div>
+          <button type="button" (click)="removeItem(i)" class="remove-item-btn">Remove</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="totals-section">
+      <div class="total-row">
+        <span>Subtotal:</span>
+        <span>{{ invoiceForm.get('subtotal')?.value | currency }}</span>
+      </div>
+      <div class="total-row">
+        <span>Tax Amount:</span>
+        <span>{{ invoiceForm.get('taxAmount')?.value | currency }}</span>
+      </div>
+      <div class="total-row grand-total">
+        <span>Total:</span>
+        <span>{{ invoiceForm.get('total')?.value | currency }}</span>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" (click)="previewInvoice()" [disabled]="!invoiceForm.valid">Preview Invoice</button>
+    </div>
+  </form>
+</div>
+<div class="totals-section">
+  <div class="total-row">
+    <span>Subtotal:</span>
+    <span>{{ invoiceForm.get('subtotal')?.value | currency }}</span>
+  </div>
+  <div class="total-row">
+    <span>Tax Amount:</span>
+    <span>{{ invoiceForm.get('taxAmount')?.value | currency }}</span>
+  </div>
+  <div class="total-row grand-total">
+    <span>Total:</span>
+    <span>{{ invoiceForm.get('total')?.value | currency }}</span>
+  </div>
+</div>

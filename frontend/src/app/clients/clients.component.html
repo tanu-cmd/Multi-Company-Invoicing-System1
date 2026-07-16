@@ -1,0 +1,317 @@
+<div class="dashboard-container">
+  <!-- Sidebar -->
+  <div class="sidebar" [class.collapsed]="sidebarCollapsed">
+    <div class="sidebar-header">
+      <div class="logo-circle">
+        <ion-icon name="document-text-outline" class="logo-icon"></ion-icon>
+      </div>
+      <h2 class="app-title" *ngIf="!sidebarCollapsed">Invoice Manager</h2>
+    </div>
+    
+    <div class="sidebar-menu">
+      <div class="menu-item" (click)="navigateTo('dashboard')">
+        <ion-icon name="grid-outline"></ion-icon>
+        <span *ngIf="!sidebarCollapsed">Dashboard</span>
+      </div>
+      <div class="menu-item active" (click)="navigateTo('clients')">
+        <ion-icon name="people-outline"></ion-icon>
+        <span *ngIf="!sidebarCollapsed">Clients</span>
+      </div>
+      <div class="menu-item" (click)="navigateTo('invoices')">
+        <ion-icon name="document-text-outline"></ion-icon>
+        <span *ngIf="!sidebarCollapsed">Invoices</span>
+      </div>
+    </div>
+    
+    <div class="sidebar-footer">
+      <div class="menu-item" (click)="logout()">
+        <ion-icon name="log-out-outline"></ion-icon>
+        <span *ngIf="!sidebarCollapsed">Logout</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Header -->
+    <div class="dashboard-header">
+      <div class="toggle-sidebar" (click)="toggleSidebar()">
+        <ion-icon name="menu-outline"></ion-icon>
+      </div>
+      <div class="header-title">
+        <h1>Clients</h1>
+      </div>
+      <div class="action-buttons">
+        <ion-input placeholder="Search Clients" [(ngModel)]="searchQuery" (ionInput)="filterClients()"></ion-input>
+        <ion-button class="add-client-btn" (click)="openAddClientModal()">
+          <ion-icon name="add-outline"></ion-icon>
+          Add Client
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Error Message -->
+    <div class="error-message" *ngIf="error">
+      {{ error }}
+    </div>
+
+    <!-- Loading Indicator -->
+    <div class="loading-spinner" *ngIf="isLoading">
+      <ion-spinner name="circular"></ion-spinner>
+      <p>Loading...</p>
+    </div>
+
+    <!-- Client List -->
+    <div class="clients-table" *ngIf="!isLoading">
+      <table>
+        <thead>
+          <tr>
+            <th>Organization Name</th>
+            <th>Contact Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Location</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let client of filteredClients">
+            <td>{{client.organizationName || 'N/A'}}</td>
+            <td>{{client.name}}</td>
+            <td>{{client.email}}</td>
+            <td>{{client.phone}}</td>
+            <td>{{client.city}}, {{client.state}}</td>
+            <!-- Update the action buttons in the table -->
+            <td class="action-buttons">
+              <ion-button fill="clear" style="--color: #ffffff;" (click)="viewClient(client)">
+                <ion-icon name="eye-outline"></ion-icon>
+                <span>View</span>
+              </ion-button>
+              <ion-button fill="clear" style="--color: #ffffff;" (click)="editClient(client)">
+                <ion-icon name="create-outline"></ion-icon>
+                <span>Edit</span>
+              </ion-button>
+              <ion-button fill="clear" style="--color: #ffffff;" (click)="deleteClient(client.id)" [disabled]="isDeleting">
+                <ion-icon name="trash-outline"></ion-icon>
+                <span>Delete</span>
+              </ion-button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- No clients found message -->
+      <div class="no-clients" *ngIf="clients.length === 0">
+        <p>No clients found. Add a client to get started.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Client Modal -->
+<div class="modal-overlay" *ngIf="showAddClientModal || showEditClientModal">
+  <div class="client-modal">
+    <div class="modal-header">
+      <h2>{{showEditClientModal ? 'Edit' : 'Add'}} Client</h2>
+      <button class="close-btn" (click)="closeAddClientModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <!-- Loading indicator in modal -->
+      <div class="loading-spinner" *ngIf="isLoading">
+        <ion-spinner name="circular"></ion-spinner>
+        <p>{{showEditClientModal ? 'Updating...' : 'Saving...'}}</p>
+      </div>
+
+      <!-- Error message in modal -->
+      <div class="error-message" *ngIf="error">
+        {{ error }}
+      </div>
+
+      <form (ngSubmit)="showEditClientModal ? updateClient() : saveClient()" *ngIf="!isLoading">
+        <!-- Organization Details -->
+        <div class="form-section">
+          <h3>Organization Details</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Organization Name</label>
+              <input type="text" [ngModel]="showEditClientModal ? selectedClient?.organizationName : newClient.organizationName" 
+                     (ngModelChange)="showEditClientModal ? (selectedClient!.organizationName = $event) : (newClient.organizationName = $event)" 
+                     name="organizationName">
+            </div>
+            <div class="form-group">
+              <label>Tax ID</label>
+              <input type="text" [ngModel]="showEditClientModal ? selectedClient?.taxId : newClient.taxId"
+                     (ngModelChange)="showEditClientModal ? (selectedClient!.taxId = $event) : (newClient.taxId = $event)"
+                     name="taxId">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Website</label>
+              <input type="url" [ngModel]="showEditClientModal ? selectedClient?.website : newClient.website"
+                     (ngModelChange)="showEditClientModal ? (selectedClient!.website = $event) : (newClient.website = $event)"
+                     name="website">
+            </div>
+            <div class="form-group">
+              <label>Industry</label>
+              <input type="text" [ngModel]="showEditClientModal ? selectedClient?.industry : newClient.industry"
+                     (ngModelChange)="showEditClientModal ? (selectedClient!.industry = $event) : (newClient.industry = $event)"
+                     name="industry">
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact Details -->
+        <div class="form-section">
+          <h3>Contact Details</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Name*</label>
+              <input type="text" [ngModel]="showEditClientModal ? selectedClient?.name : newClient.name"
+                     (ngModelChange)="showEditClientModal ? (selectedClient!.name = $event) : (newClient.name = $event)"
+                     name="name" required>
+            </div>
+            <div class="form-group">
+              <label>Email*</label>
+              <input type="email" [ngModel]="showEditClientModal ? selectedClient?.email : newClient.email"
+                     (ngModelChange)="showEditClientModal ? (selectedClient!.email = $event) : (newClient.email = $event)"
+                     name="email" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="tel" [ngModel]="showEditClientModal ? selectedClient?.phone : newClient.phone"
+                     (ngModelChange)="showEditClientModal ? (selectedClient!.phone = $event) : (newClient.phone = $event)"
+                     name="phone">
+            </div>
+          </div>
+        </div>
+
+        <!-- Address Details -->
+        <div class="form-section">
+          <h3>Address Details</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Address</label>
+              <input type="text" [ngModel]="showEditClientModal ? selectedClient?.address : newClient.address"
+                     (ngModelChange)="showEditClientModal ? (selectedClient!.address = $event) : (newClient.address = $event)"
+                     name="address">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>City</label>
+              <input type="text" [ngModel]="showEditClientModal ? selectedClient?.city : newClient.city"
+                     (ngModelChange)="showEditClientModal ? (selectedClient!.city = $event) : (newClient.city = $event)"
+                     name="city">
+            </div>
+            <div class="form-group">
+              <label>State</label>
+              <input type="text" [ngModel]="showEditClientModal ? selectedClient?.state : newClient.state"
+                     (ngModelChange)="showEditClientModal ? (selectedClient!.state = $event) : (newClient.state = $event)"
+                     name="state">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Country</label>
+              <input type="text" [ngModel]="showEditClientModal ? selectedClient?.country : newClient.country"
+                     (ngModelChange)="showEditClientModal ? (selectedClient!.country = $event) : (newClient.country = $event)"
+                     name="country">
+            </div>
+            <div class="form-group">
+              <label>Postal Code</label>
+              <input type="text" [ngModel]="showEditClientModal ? selectedClient?.postalCode : newClient.postalCode"
+                     (ngModelChange)="showEditClientModal ? (selectedClient!.postalCode = $event) : (newClient.postalCode = $event)"
+                     name="postalCode">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="cancel-btn" (click)="closeAddClientModal()">Cancel</button>
+          <button type="submit" class="save-btn" [disabled]="isLoading">
+            {{showEditClientModal ? 'Update' : 'Save'}} Client
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- View Client Modal -->
+<div class="modal-overlay" *ngIf="showViewClientModal">
+  <div class="client-modal">
+    <div class="modal-header">
+      <h2>Client Details</h2>
+      <button class="close-btn" (click)="closeViewClientModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="view-section">
+        <h3>Organization Details</h3>
+        <div class="detail-row">
+          <span class="label">Organization Name:</span>
+          <span class="value">{{selectedClient?.organizationName || 'N/A'}}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Tax ID:</span>
+          <span class="value">{{selectedClient?.taxId || 'N/A'}}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Website:</span>
+          <span class="value">{{selectedClient?.website || 'N/A'}}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Industry:</span>
+          <span class="value">{{selectedClient?.industry || 'N/A'}}</span>
+        </div>
+      </div>
+
+      <div class="view-section">
+        <h3>Contact Details</h3>
+        <div class="detail-row">
+          <span class="label">Name:</span>
+          <span class="value">{{selectedClient?.name}}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Email:</span>
+          <span class="value">{{selectedClient?.email}}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Phone:</span>
+          <span class="value">{{selectedClient?.phone || 'N/A'}}</span>
+        </div>
+      </div>
+
+      <div class="view-section">
+        <h3>Address Details</h3>
+        <div class="detail-row">
+          <span class="label">Address:</span>
+          <span class="value">{{selectedClient?.address || 'N/A'}}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">City:</span>
+          <span class="value">{{selectedClient?.city || 'N/A'}}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">State:</span>
+          <span class="value">{{selectedClient?.state || 'N/A'}}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Country:</span>
+          <span class="value">{{selectedClient?.country || 'N/A'}}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Postal Code:</span>
+          <span class="value">{{selectedClient?.postalCode || 'N/A'}}</span>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="edit-btn" (click)="editFromView()">Edit</button>
+        <button type="button" class="cancel-btn" (click)="closeViewClientModal()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

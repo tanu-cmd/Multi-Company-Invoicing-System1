@@ -1,0 +1,365 @@
+/* =======================
+   Dashboard Layout
+======================= */
+.dashboard-container {
+  display: flex;
+  height: 100vh;
+  background-color: #f5f7fa;
+}
+
+/* =======================
+   Sidebar
+======================= */
+.sidebar {
+  width: 250px;
+  background: linear-gradient(180deg, #4e73df 0%, #224abe 100%);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+.sidebar.collapsed {
+  width: 70px;
+}
+
+.sidebar-header {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.logo-circle {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background-color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.logo-icon {
+  font-size: 28px;
+  color: #4e73df;
+}
+
+.app-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.sidebar-menu,
+.sidebar-footer {
+  padding: 20px 0;
+}
+
+.menu-item {
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: background-color 0.2s;
+}
+
+.menu-item:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.menu-item.active {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-left: 3px solid white;
+}
+
+.menu-item ion-icon {
+  font-size: 20px;
+  margin-right: 15px;
+}
+
+/* =======================
+   Header
+======================= */
+.dashboard-header {
+  height: 70px;
+  background-color: white;
+  display: flex;
+  align-items: center;
+  padding: 0 50px 0 10px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+.div{
+  display: flex;
+    align-items: center;
+    padding: 0 232px;
+}
+.toggle-sidebar {
+  font-size: 24px;
+  cursor: pointer;
+  margin-right: 20px;
+  color: #4e73df;
+}
+
+.header-title {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.header-title h1 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #2c3e50;
+  display: flex;
+  align-items: center;
+}
+
+.back-icon {
+  margin-right: 10px;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* =======================
+   Invoice Preview Modal
+======================= */
+.preview-modal {
+  background-color: white;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  max-width: 900px;
+  margin: 20px auto;
+  max-height: 80vh;
+  /* Set a max height */
+  overflow-y: auto;
+  /* Enable vertical scrolling */
+  scrollbar-width: thin;
+  /* Firefox */
+}
+
+.preview-modal::-webkit-scrollbar {
+  width: 8px;
+}
+
+.preview-modal::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.modal-header h2 {
+  font-size: 24px;
+  font-weight: 600;
+  color:#007bff;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #6c757d;
+}
+
+.invoice-heading {
+  color: #007bff;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+  margin: 30px 0;
+}
+
+/* =======================
+   Invoice Content
+======================= */
+.company-section,
+.client-section,
+.meta-section {
+  margin-bottom: 20px;
+}
+
+.company-section h2,
+.client-section h3,
+.meta-section p {
+  margin: 5px 0;
+  color: #0a141f;
+}
+
+.company-section p,
+.client-section p,
+.meta-section p {
+  color: #04080a;
+}
+
+.letter-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+}
+
+.letter-table th,
+.letter-table td {
+  padding: 10px;
+  border: 1px solid #0f0f0f;
+  text-align: left;
+}
+
+.letter-table th {
+  background-color: #868282;
+  font-weight: 600;
+}
+
+.totals {
+  text-align: right;
+  margin-top: 30px;
+  color: #2c3e50;
+}
+
+.totals p {
+  margin: 5px 0;
+}
+
+.totals .grand-total {
+  font-weight: bold;
+  font-size: 16px;
+  margin-top: 10px;
+}
+
+/* =======================
+   Invoice Items (Editable Cells)
+======================= */
+.items-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+}
+
+.items-table th,
+.items-table td {
+  padding: 10px;
+  border: 1px solid #131212;
+  text-align: left;
+}
+
+.items-table th {
+  background-color: #f8f9fa;
+  font-weight: 600;
+}
+
+.items-table td input {
+  width: 100%;
+  padding: 6px;
+  border: 1px solid #161515;
+  border-radius: 4px;
+}
+
+.items-table td input:focus {
+  outline: none;
+  border-color: #4e73df;
+  box-shadow: 0 0 0 2px rgba(78, 115, 223, 0.25);
+}
+
+/* =======================
+   Invoice Summary
+======================= */
+.invoice-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-bottom: 30px;
+  padding-top: 1rem;
+  border-top: 2px solid #ddd;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  width: 300px;
+  padding: 8px 0;
+  gap: 20px;
+}
+
+.summary-row .label {
+  flex: 1;
+  text-align: right;
+  color: #0c1114;
+  font-weight: 500;
+}
+
+.summary-row .value {
+  width: 100px;
+  text-align: right;
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+.summary-row.total {
+  font-size: 18px;
+  font-weight: 700;
+  margin-top: 10px;
+  padding-top: 15px;
+  border-top: 1px solid #e9ecef;
+}
+
+/* =======================
+   Invoice Notes
+======================= */
+.invoice-notes {
+  border-top: 1px solid #e9ecef;
+  padding-top: 20px;
+}
+
+.invoice-notes h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #6c757d;
+  margin-bottom: 10px;
+}
+
+.invoice-notes p {
+  color: #6c757d;
+}
+
+/* =======================
+   Print Layout (Optional)
+======================= */
+@media print {
+
+  .sidebar,
+  .dashboard-header,
+  .header-actions,
+  ion-button,
+  .toggle-sidebar {
+    display: none !important;
+  }
+
+  .invoice-detail-card {
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+  }
+}

@@ -1,0 +1,66 @@
+<ion-content class="auth-content">
+  <div class="split-container">
+    <!-- Quote Section -->
+    <div class="quote-section">
+      <div class="quote-content">
+        <ion-icon name="trending-up-outline" class="quote-icon"></ion-icon>
+        <blockquote class="finance-quote">
+          "The art of finance is not just about numbers, it's about creating value and building sustainable futures."
+        </blockquote>
+        <p class="quote-author">- Financial Wisdom</p>
+      </div>
+    </div>
+
+    <!-- Login Form Section -->
+    <div class="auth-container">
+      <div class="logo-container">
+        <div class="logo-circle">
+          <ion-icon name="document-text-outline" class="logo-icon"></ion-icon>
+        </div>
+        <h1 class="app-title">Invoice Manager</h1>
+      </div>
+      
+      <div class="form-card">
+        <h2 class="form-title">Login</h2>
+        
+        <form (ngSubmit)="onSubmit()" class="auth-form">
+          <div class="form-group">
+            <ion-item class="custom-input">
+              <ion-icon name="person-outline" slot="start"></ion-icon>
+              <ion-label position="floating">Username</ion-label>
+              <ion-input type="text" [(ngModel)]="loginData.username" name="username" required></ion-input>
+            </ion-item>
+          </div>
+    
+          <div class="form-group">
+            <ion-item class="custom-input">
+              <ion-icon name="lock-closed-outline" slot="start"></ion-icon>
+              <ion-label position="floating">Password</ion-label>
+              <ion-input type="password" [(ngModel)]="loginData.password" name="password" required></ion-input>
+            </ion-item>
+          </div>
+    
+          <div class="form-group">
+            <ion-button fill="clear" routerLink="/auth/select" class="back-button">
+              <ion-icon name="arrow-back-outline" slot="start"></ion-icon>
+              Back to Selection
+            </ion-button>
+          </div>
+    
+          <ion-button expand="block" type="submit" class="submit-button">
+            <span class="button-text">Login</span>
+            <ion-icon name="arrow-forward-outline" class="button-icon"></ion-icon>
+          </ion-button>
+          
+          <div class="auth-footer">
+            <p>Don't have an account?</p>
+            <ion-button fill="clear" routerLink="/auth/register" class="link-button">
+              Register
+              <ion-icon name="create-outline" slot="end"></ion-icon>
+            </ion-button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</ion-content>

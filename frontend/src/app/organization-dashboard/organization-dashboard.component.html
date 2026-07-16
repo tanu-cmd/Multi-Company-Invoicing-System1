@@ -1,0 +1,208 @@
+<div class="dashboard-container">
+  <!-- Sidebar -->
+  <div class="sidebar" [class.collapsed]="isSidebarCollapsed">
+    <div class="sidebar-header">
+      <div class="logo-circle">
+        <ion-icon name="business" class="logo-icon"></ion-icon>
+      </div>
+      <h1 class="app-title" *ngIf="!isSidebarCollapsed">Organization</h1>
+    </div>
+
+    <div class="sidebar-menu">
+      <div class="menu-item" routerLink="/dashboard" routerLinkActive="active">
+        <ion-icon name="home"></ion-icon>
+        <span *ngIf="!isSidebarCollapsed">Dashboard</span>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="menu-item" (click)="logout()">
+        <ion-icon name="settings"></ion-icon>
+        <span *ngIf="!isSidebarCollapsed">Logout</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="dashboard-header">
+      <div class="toggle-sidebar" (click)="toggleSidebar()">
+        <ion-icon name="menu"></ion-icon>
+      </div>
+      <div class="header-title">
+        <h1>Organization Dashboard</h1>
+      </div>
+    </div>
+
+    <div class="dashboard-content">
+      <!-- Add Company Form -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Add New Company</h2>
+        </div>
+        <div class="card-body">
+          <form (ngSubmit)="onSubmit()" #companyForm="ngForm">
+            <div class="company-details-grid">
+              <ion-item>
+                <ion-label position="floating">Company Name</ion-label>
+                <ion-input type="text" [(ngModel)]="newCompany.name" name="name" required></ion-input>
+              </ion-item>
+
+              <ion-item>
+                <ion-label position="floating">Registration Number</ion-label>
+                <ion-input type="text" [(ngModel)]="newCompany.registrationNumber" name="registrationNumber" required></ion-input>
+              </ion-item>
+
+              <ion-item>
+                <ion-label position="floating">Tax ID</ion-label>
+                <ion-input type="text" [(ngModel)]="newCompany.taxId" name="taxId" required></ion-input>
+              </ion-item>
+
+              <ion-item>
+                <ion-label position="floating">Industry Type</ion-label>
+                <ion-select [(ngModel)]="newCompany.industryType" name="industryType" required>
+                  <ion-select-option value="technology">Technology</ion-select-option>
+                  <ion-select-option value="retail">Retail</ion-select-option>
+                  <ion-select-option value="manufacturing">Manufacturing</ion-select-option>
+                  <ion-select-option value="services">Services</ion-select-option>
+                  <ion-select-option value="other">Other</ion-select-option>
+                </ion-select>
+              </ion-item>
+
+              <ion-item>
+                <ion-label position="floating">Company Size</ion-label>
+                <ion-select [(ngModel)]="newCompany.companySize" name="companySize" required>
+                  <ion-select-option value="1-10">1-10 employees</ion-select-option>
+                  <ion-select-option value="11-50">11-50 employees</ion-select-option>
+                  <ion-select-option value="51-200">51-200 employees</ion-select-option>
+                  <ion-select-option value="201-500">201-500 employees</ion-select-option>
+                  <ion-select-option value="500+">500+ employees</ion-select-option>
+                </ion-select>
+              </ion-item>
+
+              <ion-item>
+                <ion-label position="floating">Email</ion-label>
+                <ion-input type="email" [(ngModel)]="newCompany.email" name="email" required></ion-input>
+              </ion-item>
+
+              <ion-item>
+                <ion-label position="floating">Phone</ion-label>
+                <ion-input type="tel" [(ngModel)]="newCompany.phone" name="phone" required></ion-input>
+              </ion-item>
+
+              <ion-item>
+                <ion-label position="floating">Address</ion-label>
+                <ion-textarea [(ngModel)]="newCompany.address" name="address" required></ion-textarea>
+              </ion-item>
+            </div>
+
+            <ion-button expand="block" type="submit" [disabled]="!companyForm.valid">Add Company</ion-button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Registered Companies -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Registered Companies</h2>
+        </div>
+        <div class="card-body">
+          <div class="companies-list">
+            <div class="company-item" *ngFor="let company of companies">
+              <div class="company-icon">
+                <ion-icon name="business"></ion-icon>
+              </div>
+              <div class="company-details">
+                <h3>{{ company.name }}</h3>
+                <p>Registration: {{ company.registrationNumber }} | Tax ID: {{ company.taxId }}</p>
+                <p>Industry: {{ company.industryType }} | Size: {{ company.companySize }}</p>
+              </div>
+              <div class="company-actions">
+                <button class="action-button edit" (click)="editCompany(company)">
+                  <ion-icon name="create"></ion-icon>
+                  Edit
+                </button>
+                <button class="action-button delete" (click)="deleteCompany(company.id)">
+                  <ion-icon name="trash"></ion-icon>
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Client Monitoring Section -->
+      <div class="card">
+        <div class="card-header">
+          <h2 style="color: black;">Client Monitoring</h2> <!-- Change font color -->
+        </div>
+        <div class="card-body">
+          <div class="clients-list">
+            <div class="client-item" *ngFor="let client of clients">
+              <div class="client-details" style="color: black;"> <!-- Change font color -->
+                <h3>{{ client.name }}</h3>
+                <p>Email: {{ client.email }} | Phone: {{ client.phone }}</p>
+                <p>Organization: {{ client.organizationName }} | Tax ID: {{ client.taxId }}</p>
+                <p>Website: {{ client.website }} | Industry: {{ client.industry }}</p>
+                <p>Notes: {{ client.notes }}</p>
+              </div>
+              <div class="client-actions">
+                <button class="action-button view" (click)="viewClient(client)">
+                  <ion-icon name="eye"></ion-icon>
+                  View
+                </button>
+                <button class="action-button edit" (click)="editClient(client)">
+                  <ion-icon name="create"></ion-icon>
+                  Edit
+                </button>
+                <button class="action-button delete" (click)="client.id ? deleteClient(client.id) : null">
+                  <ion-icon name="trash"></ion-icon>
+                  Delete
+                </button>
+                <button class="action-button note" (click)="addNoteToClient(client)">
+                  <ion-icon name="document-text"></ion-icon>
+                  Add Note
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Invoice Monitoring Section -->
+      <div class="card">
+        <div class="card-header">
+          <h2 style="color: black;">Invoice Monitoring</h2> <!-- Change font color -->
+        </div>
+        <div class="card-body">
+          <div class="invoices-list">
+            <div class="invoice-item" *ngFor="let invoice of invoices">
+              <div class="invoice-details" style="color: black;"> <!-- Change font color -->
+                <h3>Invoice #{{ invoice.invoice_number }}</h3>
+                <p>Client: {{ invoice.client }} | Amount: ${{ invoice.total }}</p>
+                <p>Status: {{ invoice.status }} | Due Date: {{ invoice.due_date | date:'mediumDate' }}</p>
+              </div>
+              <div class="invoice-actions">
+                <button class="action-button view" (click)="viewInvoice(invoice)">
+                  <ion-icon name="eye"></ion-icon>
+                  View
+                </button>
+                <button class="action-button edit" (click)="editInvoice(invoice)">
+                  <ion-icon name="create"></ion-icon>
+                  Edit
+                </button>
+                <button class="action-button delete" (click)="deleteInvoice(invoice.id)">
+                  <ion-icon name="trash"></ion-icon>
+                  Delete
+                </button>
+                <button class="action-button note" (click)="addNoteToInvoice(invoice)">
+                  <ion-icon name="document-text"></ion-icon>
+                  Add Note
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
